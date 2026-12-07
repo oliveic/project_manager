@@ -13,6 +13,8 @@ foreach ($autoloadFiles as $autoloadFile) {
     }
 }
 
+$dotenvVariableNames = [];
+
 if (class_exists('Dotenv\Dotenv')) {
     $envDirectories = [
         __DIR__,
@@ -21,7 +23,8 @@ if (class_exists('Dotenv\Dotenv')) {
 
     foreach ($envDirectories as $envDirectory) {
         if (is_file($envDirectory . '/.env')) {
-            Dotenv\Dotenv::createUnsafeImmutable($envDirectory)->safeLoad();
+            $loadedVariables = Dotenv\Dotenv::createUnsafeImmutable($envDirectory)->safeLoad();
+            $dotenvVariableNames = array_keys($loadedVariables);
             break;
         }
     }
@@ -45,8 +48,9 @@ if (!function_exists('env')) {
 }
 
 error_log(sprintf(
-    '[config.php] carregado; APP_ENV=%s; APP_NAME=%s; Dotenv=%s',
+    '[config.php] carregado; APP_ENV=%s; APP_NAME=%s; Dotenv=%s; variaveis .env=%s',
     env('APP_ENV') !== null ? 'definida' : 'ausente',
     env('APP_NAME') !== null ? 'definida' : 'ausente',
-    class_exists('Dotenv\Dotenv') ? 'disponivel' : 'indisponivel'
+    class_exists('Dotenv\Dotenv') ? 'disponivel' : 'indisponivel',
+    $dotenvVariableNames ? implode(', ', $dotenvVariableNames) : 'nenhuma'
 ));
