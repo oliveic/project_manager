@@ -81,4 +81,9 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
     echo 'APP_ENV: ' . (env('APP_ENV') !== null ? 'definida' : 'ausente') . "\n";
     echo 'APP_NAME: ' . (env('APP_NAME') !== null ? 'definida' : 'ausente') . "\n";
     echo 'Variaveis do .env: ' . ($dotenvVariableNames ? implode(', ', $dotenvVariableNames) : 'nenhuma') . "\n";
+
+    foreach (['FIN_SERVER', 'FIN_USER', 'FIN_PASS', 'FIN_DB'] as $variableName) {
+        $variableValue = env($variableName);
+        echo $variableName . ': ' . ($variableValue !== null && $variableValue !== '' ? 'definida' : 'ausente') . "\n";
+    }
 }
