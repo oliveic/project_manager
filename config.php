@@ -91,4 +91,38 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
         $variableValue = env($variableName);
         echo $variableName . ': ' . ($variableValue !== null && $variableValue !== '' ? 'definida' : 'ausente') . "\n";
     }
+
+    if (!isset($_GET['dbcheck']) || $_GET['dbcheck'] !== '1') {
+        echo "Teste do banco: nao executado; use ?dbcheck=1\n";
+    } elseif (!extension_loaded('pdo_mysql')) {
+        echo "Teste do banco: falhou; extensao pdo_mysql indisponivel\n";
+    } else {
+        try {
+            $pdo = new PDO(
+                'mysql:host=' . env('FIN_SERVER') . ';dbname=' . env('FIN_DB') . ';charset=utf8mb4',
+                env('FIN_USER'),
+                env('FIN_PASS'),
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+            );
+            echo "Conexao com o banco: OK\n";
+        } catch (PDOException $exception) {
+            error_log('[config.php] falha na conexao FIN; SQLSTATE=' . $exception->getCode());
+            echo 'Conexao com o banco: falhou (SQLSTATE ' . $exception->getCode() . ")\n";
+            $pdo = null;
+        }
+
+        if ($pdo instanceof PDO) {
+            try {
+                $tableStatement = $pdo->query('SHOW TABLES');
+                $tableCount = 0;
+                while ($tableStatement->fetch(PDO::FETCH_NUM) !== false) {
+                    $tableCount++;
+                }
+                echo 'SHOW TABLES: OK (' . $tableCount . " tabelas)\n";
+            } catch (PDOException $exception) {
+                error_log('[config.php] falha em SHOW TABLES; SQLSTATE=' . $exception->getCode());
+                echo 'SHOW TABLES: falhou (SQLSTATE ' . $exception->getCode() . ")\n";
+            }
+        }
+    }
 }
