@@ -6,15 +6,19 @@ $autoloadFiles = [
     '/home/u348501652/packs/vendor/autoload.php',
 ];
 
-$autoloadFound = false;
+$autoloadPaths = [];
 
 foreach ($autoloadFiles as $autoloadFile) {
     if (is_file($autoloadFile)) {
         require_once $autoloadFile;
-        $autoloadFound = true;
-        break;
+        $autoloadPaths[] = realpath($autoloadFile) ?: $autoloadFile;
+        if (class_exists('Dotenv\Dotenv')) {
+            break;
+        }
     }
 }
+
+$autoloadFound = !empty($autoloadPaths);
 
 $envDirectories = [
     __DIR__,
@@ -58,8 +62,9 @@ if (!function_exists('env')) {
     }
 }
 error_log(sprintf(
-    '[config.php] carregado; autoload=%s; .env=%s; caminho .env=%s; Dotenv=%s; APP_ENV=%s; APP_NAME=%s; variaveis .env=%s',
+    '[config.php] carregado; autoload=%s; caminhos autoload=%s; .env=%s; caminho .env=%s; Dotenv=%s; APP_ENV=%s; APP_NAME=%s; variaveis .env=%s',
     $autoloadFound ? 'encontrado' : 'ausente',
+    $autoloadPaths ? implode(', ', $autoloadPaths) : 'nenhum',
     $envFileFound ? ($dotenvLoaded ? 'carregado' : 'encontrado, mas nao carregado') : 'nao encontrado',
     $envFilePath ?: 'nao encontrado',
     $dotenvAvailable ? 'disponivel' : 'indisponivel',
@@ -74,7 +79,7 @@ $configScript = realpath(__FILE__);
 if ($requestedScript !== false && $configScript !== false && $requestedScript === $configScript) {
     header('Content-Type: text/plain; charset=utf-8');
     echo "config.php: executado\n";
-    echo 'Composer autoload: ' . ($autoloadFound ? 'encontrado' : 'ausente') . "\n";
+    echo 'Composer autoload: ' . ($autoloadFound ? implode(', ', $autoloadPaths) : 'ausente') . "\n";
     echo 'Dotenv: ' . ($dotenvAvailable ? 'disponivel' : 'indisponivel') . "\n";
     echo '.env: ' . ($envFileFound ? ($dotenvLoaded ? 'carregado' : 'encontrado, mas nao carregado') : 'nao encontrado') . "\n";
     echo '.env caminho: ' . ($envFilePath ?: 'nao encontrado') . "\n";
