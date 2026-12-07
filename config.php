@@ -23,12 +23,15 @@ $envDirectories = [
 
 $dotenvVariableNames = [];
 $envFileFound = false;
+$envFilePath = null;
 $dotenvLoaded = false;
 $dotenvAvailable = class_exists('Dotenv\Dotenv');
 
 foreach ($envDirectories as $envDirectory) {
-    if (is_file($envDirectory . '/.env')) {
+    $candidateEnvFile = $envDirectory . '/.env';
+    if (is_file($candidateEnvFile)) {
         $envFileFound = true;
+        $envFilePath = realpath($candidateEnvFile) ?: $candidateEnvFile;
         if ($dotenvAvailable) {
             $loadedVariables = Dotenv\Dotenv::createUnsafeImmutable($envDirectory)->safeLoad();
             $dotenvVariableNames = array_keys($loadedVariables);
@@ -55,9 +58,10 @@ if (!function_exists('env')) {
     }
 }
 error_log(sprintf(
-    '[config.php] carregado; autoload=%s; .env=%s; Dotenv=%s; APP_ENV=%s; APP_NAME=%s; variaveis .env=%s',
+    '[config.php] carregado; autoload=%s; .env=%s; caminho .env=%s; Dotenv=%s; APP_ENV=%s; APP_NAME=%s; variaveis .env=%s',
     $autoloadFound ? 'encontrado' : 'ausente',
     $envFileFound ? ($dotenvLoaded ? 'carregado' : 'encontrado, mas nao carregado') : 'nao encontrado',
+    $envFilePath ?: 'nao encontrado',
     $dotenvAvailable ? 'disponivel' : 'indisponivel',
     env('APP_ENV') !== null ? 'definida' : 'ausente',
     env('APP_NAME') !== null ? 'definida' : 'ausente',
@@ -73,6 +77,7 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
     echo 'Composer autoload: ' . ($autoloadFound ? 'encontrado' : 'ausente') . "\n";
     echo 'Dotenv: ' . ($dotenvAvailable ? 'disponivel' : 'indisponivel') . "\n";
     echo '.env: ' . ($envFileFound ? ($dotenvLoaded ? 'carregado' : 'encontrado, mas nao carregado') : 'nao encontrado') . "\n";
+    echo '.env caminho: ' . ($envFilePath ?: 'nao encontrado') . "\n";
     echo 'APP_ENV: ' . (env('APP_ENV') !== null ? 'definida' : 'ausente') . "\n";
     echo 'APP_NAME: ' . (env('APP_NAME') !== null ? 'definida' : 'ausente') . "\n";
     echo 'Variaveis do .env: ' . ($dotenvVariableNames ? implode(', ', $dotenvVariableNames) : 'nenhuma') . "\n";
