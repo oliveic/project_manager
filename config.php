@@ -1,10 +1,45 @@
 <?php
 
-// /home/u348501652/packs/vendor
+$autoloadFiles = [
+    __DIR__ . '/vendor/autoload.php',
+    dirname(__DIR__) . '/vendor/autoload.php',
+    '/home/u348501652/packs/vendor/autoload.php',
+];
 
-require_once '/home/u348501652/packs/vendor/autoload.php';
+foreach ($autoloadFiles as $autoloadFile) {
+    if (is_file($autoloadFile)) {
+        require_once $autoloadFile;
+        break;
+    }
+}
 
-Dotenv\Dotenv::createUnsafeImmutable(__DIR__ . '/../')->load();
+if (class_exists('Dotenv\Dotenv')) {
+    $envDirectories = [
+        __DIR__,
+        dirname(__DIR__),
+    ];
 
-echo getenv('APP_ENV');
-echo $_ENV['APP_NAME'];
+    foreach ($envDirectories as $envDirectory) {
+        if (is_file($envDirectory . '/.env')) {
+            Dotenv\Dotenv::createUnsafeImmutable($envDirectory)->safeLoad();
+            break;
+        }
+    }
+}
+
+if (!function_exists('env')) {
+    function env($key, $default = null)
+    {
+        if (array_key_exists($key, $_ENV)) {
+            return $_ENV[$key];
+        }
+
+        if (array_key_exists($key, $_SERVER)) {
+            return $_SERVER[$key];
+        }
+
+        $value = getenv($key);
+
+        return $value === false ? $default : $value;
+    }
+}
