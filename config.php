@@ -43,3 +43,10 @@ if (!function_exists('env')) {
         return $value === false ? $default : $value;
     }
 }
+
+error_log(sprintf(
+    '[config.php] carregado; APP_ENV=%s; APP_NAME=%s; Dotenv=%s',
+    env('APP_ENV') !== null ? 'definida' : 'ausente',
+    env('APP_NAME') !== null ? 'definida' : 'ausente',
+    class_exists('Dotenv\Dotenv') ? 'disponivel' : 'indisponivel'
+));
