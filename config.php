@@ -44,4 +44,38 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
     echo 'Dotenv: ' . ($dotenvAvailable ? 'disponivel' : 'indisponivel') . "\n";
     echo '.env: ' . ($envFileFound ? 'encontrado fora de public_html' : 'nao encontrado no caminho configurado') . "\n";
     echo 'Carregamento do .env: ' . ($dotenvLoaded ? 'concluido' : 'nao concluido') . "\n";
+
+    if (isset($_GET['dbcheck']) && $_GET['dbcheck'] === '1') {
+        $databaseConfig = [
+            'server' => env('FIN_SERVER'),
+            'database' => env('FIN_DB'),
+            'username' => env('FIN_USER'),
+            'password' => env('FIN_PASS'),
+        ];
+
+        if (in_array(null, $databaseConfig, true) || in_array('', $databaseConfig, true)) {
+            http_response_code(500);
+            echo "Teste do banco: falhou; variaveis FIN incompletas\n";
+        } elseif (!extension_loaded('pdo_mysql')) {
+            http_response_code(500);
+            echo "Teste do banco: falhou; extensao pdo_mysql indisponivel\n";
+        } else {
+            try {
+                $pdo = new PDO(
+                    'mysql:host=' . $databaseConfig['server'] . ';dbname=' . $databaseConfig['database'] . ';charset=utf8mb4',
+                    $databaseConfig['username'],
+                    $databaseConfig['password'],
+                    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+                );
+                $count = $pdo->query('SELECT COUNT(*) FROM `contas`')->fetchColumn();
+                echo 'Teste do banco: conexao OK; contas=' . $count . "\n";
+            } catch (PDOException $exception) {
+                http_response_code(500);
+                error_log('[config.php] falha no teste do banco FIN; SQLSTATE=' . $exception->getCode());
+                echo 'Teste do banco: falhou; SQLSTATE=' . $exception->getCode() . "\n";
+            }
+        }
+    } else {
+        echo "Teste do banco: nao executado; use ?dbcheck=1\n";
+    }
 }
