@@ -50,7 +50,7 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
         : '';
     $databaseProfile = $dbCheck === '1' ? 'FIN' : $dbCheck;
 
-    if (in_array($databaseProfile, ['FIN', 'MPS'], true)) {
+    if (in_array($databaseProfile, ['FIN', 'MPS', 'PROJ'], true)) {
         $databaseConfig = [
             'server' => env($databaseProfile . '_SERVER'),
             'database' => env($databaseProfile . '_DB'),
@@ -76,9 +76,12 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
                 if ($databaseProfile === 'FIN') {
                     $count = $pdo->query('SELECT COUNT(*) FROM `contas`')->fetchColumn();
                     echo 'Teste do banco FIN: conexao OK; contas=' . $count . "\n";
-                } else {
+                } elseif ($databaseProfile === 'MPS') {
                     $count = $pdo->query('SELECT COUNT(*) FROM `pf`')->fetchColumn();
                     echo 'Teste do banco MPS: conexao OK; pf=' . $count . "\n";
+                } else {
+                    $count = $pdo->query('SELECT COUNT(*) FROM `projetos`')->fetchColumn();
+                    echo 'Teste do banco PROJ: conexao OK; projetos=' . $count . "\n";
                 }
             } catch (PDOException $exception) {
                 http_response_code(500);
@@ -87,6 +90,6 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
             }
         }
     } else {
-        echo "Teste do banco: nao executado; use ?dbcheck=FIN ou ?dbcheck=MPS\n";
+        echo "Teste do banco: nao executado; use ?dbcheck=FIN, ?dbcheck=MPS ou ?dbcheck=PROJ\n";
     }
 }
