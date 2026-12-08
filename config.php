@@ -77,8 +77,8 @@ if ($requestedScript !== false && $configScript !== false && $requestedScript ==
                     $count = $pdo->query('SELECT COUNT(*) FROM `contas`')->fetchColumn();
                     echo 'Teste do banco FIN: conexao OK; contas=' . $count . "\n";
                 } else {
-                    $pdo->query('SELECT 1')->fetchColumn();
-                    echo "Teste do banco MPS: conexao OK\n";
+                    $count = $pdo->query('SELECT COUNT(*) FROM `pf`')->fetchColumn();
+                    echo 'Teste do banco MPS: conexao OK; pf=' . $count . "\n";
                 }
             } catch (PDOException $exception) {
                 http_response_code(500);
